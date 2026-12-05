@@ -32,7 +32,8 @@ int main(int argc, char **argv) try {
     DeltaCodec delta;
     DedupCodec dedup;
     MillimeterCodec mm;
-    const Codec *codecs[] = {&raw, &zstd, &delta, &mm, &dedup};
+    LivoxRayCodec ray;
+    const Codec *codecs[] = {&raw, &zstd, &delta, &mm, &dedup, &ray};
     std::cout
         << "profile,codec,points,retained,frames,frame_bytes,ratio,bpp,"
            "encode_mpps,decode_mpps,encode_p95_ms,decode_p95_ms,required_"

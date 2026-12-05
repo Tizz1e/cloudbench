@@ -75,11 +75,15 @@ def main():
     p.add_argument('--batch',type=int,default=8192)
     p.add_argument('--blocks',type=int,default=0,help='zero means all')
     p.add_argument('--native-only',action='store_true')
+    p.add_argument('--bits', type=int, nargs='+', default=[0, 8, 10, 12, 16],
+                   help='Draco position quantization bits, 0 disables quantization')
     a=p.parse_args()
     if not a.native_only and not all(shutil.which(exe) for exe in ('draco_encoder','draco_decoder')):
         p.error('requires official draco_encoder and draco_decoder on PATH')
     codecs=[Native(a.build/'cloudstream',n) for n in ('delta','millimeter')]
-    if not a.native_only:codecs += [Draco(bits) for bits in (0,8,10,12,16)]
+    if not all(0 <= bits <= 30 for bits in a.bits):
+        p.error('Draco quantization bits must be between 0 and 30')
+    if not a.native_only:codecs += [Draco(bits) for bits in a.bits]
     if not (a.batch>0 and a.stride>=12):p.error('invalid input layout')
     with tempfile.TemporaryDirectory() as work,a.input.open('rb') as src:
         d=Path(work)
