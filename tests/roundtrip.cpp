@@ -21,7 +21,8 @@ int main() {
     DeltaCodec delta;
     DedupCodec dedup;
     MillimeterCodec mm;
-    const Codec *codecs[] = {&raw, &zstd, &delta, &mm, &dedup};
+    LivoxRayCodec ray;
+    const Codec *codecs[] = {&raw, &zstd, &delta, &mm, &dedup, &ray};
     Bytes records(19 * 11, 0xff);
     for (unsigned i = 0; i < 11; ++i)
         records[i * 19 + 18] = i;

@@ -54,6 +54,12 @@ class MillimeterCodec final : public Codec {
     Bytes encode(Block) const override;
     Decoded decode(View) const override;
 };
+class LivoxRayCodec final : public Codec {
+  public:
+    std::string name() const override;
+    Bytes encode(Block) const override;
+    Decoded decode(View) const override;
+};
 class DedupCodec final : public Codec {
   public:
     Fidelity fidelity() const override { return Fidelity::ordered_subset; }

@@ -11,8 +11,9 @@ int main(int argc, char **argv) try {
     ZstdCodec zstd;
     DeltaCodec delta;
     MillimeterCodec mm;
+    LivoxRayCodec ray;
     DedupCodec dedup;
-    const Codec *available[] = {&raw, &zstd, &delta, &mm, &dedup};
+    const Codec *available[] = {&raw, &zstd, &delta, &mm, &dedup, &ray};
     const Codec *codec = nullptr;
     for (auto c : available)
         if (c->name() == argv[2])
