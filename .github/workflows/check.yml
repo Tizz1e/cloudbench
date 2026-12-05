@@ -1,0 +1,44 @@
+name: Build and verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: ARM64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake libzstd-dev python3
+      - name: Build and run the test suite
+        run: python3 tools/check.py
+      - name: Replay synthetic observations through paced TCP
+        run: >-
+          python3 tools/map_soak.py build/cloudstream --seconds 2 --batch 2048
+          --mode revisit --cloudrevisit build/cloudrevisit --grid-mm 5 --radius-mm 3
+          --new-points 128 --scans-per-frame 4 --align-range-mm 8 --shift-mm 3
+          --cloudquality build/cloudquality --rate 60000
+      - name: Replay rate and novelty bursts
+        run: >-
+          python3 tools/map_soak.py build/cloudstream --seconds 0.6 --batch 2048
+          --mode revisit --cloudrevisit build/cloudrevisit --grid-mm 14 --bcc-compact --radius-mm 3
+          --new-points 64 --peak-new-points 176 --scans-per-frame 8 --flush-ms 22 --align
+          --cloudquality build/cloudquality --cycle-seconds 0.4 --peak-seconds 0.15
